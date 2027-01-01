@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+{% block title %}{{ quiz.title }}{% endblock %}
+{% block content %}
+<div class="row">
+    <div class="col-md-8">
+        <div class="card p-4">
+            <div class="d-flex justify-content-between align-items-center border-bottom pb-3 mb-4">
+                <h4 class="mb-0">{{ quiz.title }}</h4>
+                <span class="badge bg-danger fs-6">Time Left: <span id="timer">00:00</span></span>
+            </div>
+            <form id="quizForm" method="POST" action="{{ url_for('submit_quiz', quiz_id=quiz.quiz_id) }}">
+                {% for q in quiz.questions %}
+                {% set q_idx = loop.index0 %}
+                <div class="question-step" id="step-{{ q_idx }}" style="{% if not loop.first %}display:none;{% endif %}">
+                    <p class="text-muted mb-1">Question {{ loop.index }} of {{ quiz.questions|length }} ({{ q.marks }} Marks)</p>
+                    <h5 class="mb-4">{{ q.question_text }}</h5>
+
+                    {% for opt in q.options %}
+                    <div class="form-check p-3 border rounded mb-2">
+                        <input class="form-check-input ms-1 me-3" type="radio" name="question_{{ q.question_id }}" id="opt_{{ opt.option_id }}" value="{{ opt.option_id }}" onchange="markAnswered({{ q_idx }})">
+                        <label class="form-check-label w-100" for="opt_{{ opt.option_id }}">{{ opt.option_text }}</label>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% endfor %}
+
+
+                <div class="d-flex justify-content-between mt-4 pt-3 border-top">
+                    <button type="button" id="prevBtn" class="btn btn-secondary" onclick="changeStep(-1)" disabled>Previous</button>
+                    <button type="button" id="nextBtn" class="btn btn-primary" onclick="changeStep(1)">Next</button>
+                    <button type="submit" id="submitBtn" class="btn btn-success" style="display:none;" onclick="return confirm('Submit quiz?');">Submit Quiz</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card p-4">
+            <h6 class="mb-3">Questions</h6>
+            <div class="d-flex flex-wrap gap-2">
+                {% for q in quiz.questions %}
+                <button type="button" id="nav-btn-{{ loop.index0 }}" class="btn btn-outline-secondary btn-sm" style="width: 42px;" onclick="goToStep({{ loop.index0 }})">
+                    {{ loop.index }}
+                </button>
+                {% endfor %}
+            </div>
+            <hr>
+            <button type="button" class="btn btn-success w-100" onclick="if(confirm('Submit quiz now?')) document.getElementById('quizForm').submit();">Finish & Submit</button>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    let currentStep = 0;
+    const totalSteps = {{ question_count | tojson }};
+    let timeRemaining = {{ (quiz.duration_minutes * 60) | tojson }};
+
+    function showStep(step) {
+        document.querySelectorAll('.question-step').forEach((el, idx) => {
+            el.style.display = idx === step ? 'block' : 'none';
+        });
+        document.getElementById('prevBtn').disabled = (step === 0);
+        document.getElementById('nextBtn').style.display = (step === totalSteps - 1) ? 'none' : 'inline-block';
+        document.getElementById('submitBtn').style.display = (step === totalSteps - 1) ? 'inline-block' : 'none';
+    }
+
+    function changeStep(delta) {
+        currentStep += delta;
+        showStep(currentStep);
+    }
+
+    function goToStep(step) {
+        currentStep = step;
+        showStep(currentStep);
+    }
+
+    function markAnswered(stepIdx) {
+        const btn = document.getElementById(`nav-btn-${stepIdx}`);
+        btn.classList.remove('btn-outline-secondary');
+        btn.classList.add('btn-primary');
+    }
+
+    const timerInterval = setInterval(() => {
+        const mins = Math.floor(timeRemaining / 60);
+        const secs = timeRemaining % 60;
+        document.getElementById('timer').innerText =
+            `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+
+        if (timeRemaining <= 0) {
+            clearInterval(timerInterval);
+            document.getElementById('quizForm').submit();
+        }
+        timeRemaining--;
+    }, 1000);
+
+    showStep(0);
+</script>
+{% endblock %}

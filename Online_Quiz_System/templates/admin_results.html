@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}Results & Performance Reports{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h3>Student Quiz Results & Performance Report</h3>
+    <div>
+        <a href="{{ url_for('export_report') }}" class="btn btn-success">Export CSV Report</a>
+        <a href="{{ url_for('admin_dashboard') }}" class="btn btn-secondary">Dashboard</a>
+    </div>
+</div>
+
+<div class="card p-4">
+    <div class="table-responsive">
+        <table class="table table-hover">
+            <thead class="table-dark">
+                <tr>
+                    <th>ID</th>
+                    <th>Student</th>
+                    <th>Email</th>
+                    <th>Quiz</th>
+                    <th>Score</th>
+                    <th>Percentage</th>
+                    <th>Submitted</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for r in results %}
+                {% set pct = ((r.score / r.total_marks) * 100)|round(1) if r.total_marks > 0 else 0 %}
+                <tr>
+                    <td>#{{ r.result_id }}</td>
+                    <td>{{ r.student.full_name }}</td>
+                    <td>{{ r.student.email }}</td>
+                    <td>{{ r.quiz.title }}</td>
+                    <td><strong>{{ r.score }} / {{ r.total_marks }}</strong></td>
+                    <td><span class="badge {% if pct >= 50 %}bg-success{% else %}bg-danger{% endif %}">{{ pct }}%</span></td>
+                    <td>{{ r.submitted_at.strftime('%Y-%m-%d %H:%M') }}</td>
+                </tr>
+                {% else %}
+                <tr><td colspan="7" class="text-center text-muted">No quiz results recorded yet.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

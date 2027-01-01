@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}Student Dashboard{% endblock %}
+{% block content %}
+<h3 class="mb-4">Available Quizzes</h3>
+<div class="row g-3 mb-5">
+    {% for q in quizzes %}
+    <div class="col-md-4">
+        <div class="card h-100 p-4 d-flex flex-column justify-content-between">
+            <div>
+                <h5>{{ q.title }}</h5>
+                <p class="text-muted small">{{ q.description or 'Multiple-choice quiz assessment.' }}</p>
+            </div>
+            <div>
+                <div class="d-flex justify-content-between text-secondary small mb-3">
+                    <span>Duration: <strong>{{ q.duration_minutes }} min</strong></span>
+                    <span>Marks: <strong>{{ q.total_marks }}</strong></span>
+                </div>
+                <a href="{{ url_for('take_quiz', quiz_id=q.quiz_id) }}" class="btn btn-primary w-100">Start Quiz</a>
+            </div>
+        </div>
+    </div>
+    {% else %}
+    <div class="col-12"><div class="alert alert-info">No quizzes available yet.</div></div>
+    {% endfor %}
+</div>
+
+<h3 class="mb-3">Previous Quiz Results</h3>
+<div class="card p-4">
+    <div class="table-responsive">
+        <table class="table table-striped align-middle">
+            <thead>
+                <tr>
+                    <th>Quiz</th>
+                    <th>Score</th>
+                    <th>Percentage</th>
+                    <th>Date</th>
+                    <th>Result</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for h in history %}
+                {% set pct = ((h.score / h.total_marks) * 100)|round(1) if h.total_marks > 0 else 0 %}
+                <tr>
+                    <td><strong>{{ h.quiz.title }}</strong></td>
+                    <td>{{ h.score }} / {{ h.total_marks }}</td>
+                    <td><span class="badge {% if pct >= 50 %}bg-success{% else %}bg-danger{% endif %}">{{ pct }}%</span></td>
+                    <td>{{ h.submitted_at.strftime('%Y-%m-%d %H:%M') }}</td>
+                    <td><a href="{{ url_for('view_result', result_id=h.result_id) }}" class="btn btn-sm btn-outline-primary">View</a></td>
+                </tr>
+                {% else %}
+                <tr><td colspan="5" class="text-center text-muted">No previous quiz attempts.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

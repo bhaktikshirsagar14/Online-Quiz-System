@@ -1,0 +1,125 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>Admin Dashboard</h2>
+    <a href="{{ url_for('admin_results') }}" class="btn btn-outline-primary">Results & Reports</a>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-4">
+        <div class="card p-3 text-center bg-primary text-white">
+            <h6>Total Quizzes</h6>
+            <h2>{{ quizzes|length }}</h2>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card p-3 text-center bg-success text-white">
+            <h6>Registered Students</h6>
+            <h2>{{ students|length }}</h2>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card p-3 text-center bg-dark text-white">
+            <h6>Total Submissions</h6>
+            <h2>{{ total_attempts }}</h2>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-4 mb-4">
+        <div class="card p-4">
+            <h5 class="mb-3">Create Quiz</h5>
+            <form method="POST" action="{{ url_for('create_quiz') }}">
+                <div class="mb-3">
+                    <label class="form-label">Quiz Title</label>
+                    <input type="text" name="title" class="form-control" required>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Description</label>
+                    <textarea name="description" class="form-control" rows="2"></textarea>
+                </div>
+                <div class="row">
+                    <div class="col-6 mb-3">
+                        <label class="form-label">Duration (Min)</label>
+                        <input type="number" name="duration_minutes" class="form-control" min="1" value="15" required>
+                    </div>
+                    <div class="col-6 mb-3">
+                        <label class="form-label">Total Marks</label>
+                        <input type="number" name="total_marks" class="form-control" min="1" value="20" required>
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-primary w-100">Create Quiz</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="col-md-8 mb-4">
+        <div class="card p-4">
+            <h5 class="mb-3">Quizzes</h5>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Title</th>
+                            <th>Duration</th>
+                            <th>Total Marks</th>
+                            <th>Questions</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for q in quizzes %}
+                        <tr>
+                            <td><strong>{{ q.title }}</strong></td>
+                            <td>{{ q.duration_minutes }} min</td>
+                            <td>{{ q.total_marks }}</td>
+                            <td><span class="badge bg-secondary">{{ q.questions|length }}</span></td>
+                            <td>
+                                <a href="{{ url_for('manage_questions', quiz_id=q.quiz_id) }}" class="btn btn-sm btn-info text-white">Questions</a>
+                                <form method="POST" action="{{ url_for('delete_quiz', quiz_id=q.quiz_id) }}" class="d-inline" onsubmit="return confirm('Delete this quiz?');">
+                                    <button type="submit" class="btn btn-sm btn-danger">Delete</button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr><td colspan="5" class="text-center text-muted">No quizzes available.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card p-4">
+    <h5 class="mb-3">Registered Students</h5>
+    <div class="table-responsive">
+        <table class="table table-striped">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Name</th>
+                    <th>Email</th>
+                    <th>Joined</th>
+                    <th>Attempts</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for s in students %}
+                <tr>
+                    <td>{{ s.student_id }}</td>
+                    <td>{{ s.full_name }}</td>
+                    <td>{{ s.email }}</td>
+                    <td>{{ s.created_at.strftime('%Y-%m-%d') }}</td>
+                    <td>{{ s.results|length }}</td>
+                </tr>
+                {% else %}
+                <tr><td colspan="5" class="text-center text-muted">No registered students yet.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

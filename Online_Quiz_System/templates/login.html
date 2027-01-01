@@ -1,0 +1,119 @@
+{% extends "base.html" %}
+{% block title %}Login - Online Quiz System{% endblock %}
+{% block content %}
+<div class="row justify-content-center my-4">
+    <div class="col-md-6 col-lg-5">
+        <div class="card p-4 p-md-5">
+            <!-- Header -->
+            <div class="text-center mb-4">
+                <div class="d-inline-flex align-items-center justify-content-center bg-primary bg-opacity-10 text-primary rounded-circle mb-2" style="width: 56px; height: 56px;">
+                    <i class="bi bi-shield-lock-fill fs-3"></i>
+                </div>
+                <h3 class="fw-bold mb-1">Welcome Back</h3>
+                <p class="text-muted small mb-0">Sign in to access your quiz portal</p>
+            </div>
+
+            <form method="POST">
+                <!-- Role Selection -->
+                <div class="mb-3">
+                    <label for="roleSelect" class="form-label fw-semibold">
+                        <i class="bi bi-person-badge-fill text-primary me-1"></i> Select Role
+                    </label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-light" id="roleIconBox">
+                            <i class="bi bi-mortarboard-fill text-secondary" id="roleIcon"></i>
+                        </span>
+                        <select name="role" id="roleSelect" class="form-select" onchange="updateFieldLabel()">
+                            <option value="student" selected>Student</option>
+                            <option value="admin">Admin</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Email or Admin Username -->
+                <div class="mb-3">
+                    <label for="identifierInput" class="form-label fw-semibold" id="idLabel">
+                        <i class="bi bi-envelope-fill text-primary me-1"></i> Email Address
+                    </label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-light">
+                            <i class="bi bi-person-fill text-secondary" id="idInputIcon"></i>
+                        </span>
+                        <input type="text" name="identifier" id="identifierInput" class="form-control" placeholder="student@example.com" required>
+                    </div>
+                </div>
+
+                <!-- Password with Show/Hide Toggle -->
+                <div class="mb-4">
+                    <label for="passwordInput" class="form-label fw-semibold">
+                        <i class="bi bi-key-fill text-primary me-1"></i> Password
+                    </label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-light">
+                            <i class="bi bi-lock-fill text-secondary"></i>
+                        </span>
+                        <input type="password" name="password" id="passwordInput" class="form-control" placeholder="Enter your password" required>
+                        <button class="btn btn-outline-secondary" type="button" onclick="togglePassword()" title="Show or hide password">
+                            <i class="bi bi-eye-fill" id="toggleEyeIcon"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-primary w-100 py-2">
+                    <i class="bi bi-box-arrow-in-right me-1"></i> Sign In
+                </button>
+            </form>
+
+
+
+            <div class="text-center mt-3">
+                <small class="text-muted">New student? <a href="{{ url_for('register') }}" class="fw-semibold text-decoration-none">Create an account</a></small>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function updateFieldLabel() {
+    const role = document.getElementById('roleSelect').value;
+    const idLabel = document.getElementById('idLabel');
+    const idInput = document.getElementById('identifierInput');
+    const roleIcon = document.getElementById('roleIcon');
+    const idInputIcon = document.getElementById('idInputIcon');
+
+    if (role === 'admin') {
+        idLabel.innerHTML = '<i class="bi bi-person-gear text-primary me-1"></i> Admin Username';
+        idInput.placeholder = 'admin';
+        roleIcon.className = 'bi bi-shield-lock-fill text-warning';
+        idInputIcon.className = 'bi bi-person-badge text-secondary';
+    } else {
+        idLabel.innerHTML = '<i class="bi bi-envelope-fill text-primary me-1"></i> Email Address';
+        idInput.placeholder = 'student@example.com';
+        roleIcon.className = 'bi bi-mortarboard-fill text-info';
+        idInputIcon.className = 'bi bi-envelope text-secondary';
+    }
+}
+
+function togglePassword() {
+    const pwdInput = document.getElementById('passwordInput');
+    const eyeIcon = document.getElementById('toggleEyeIcon');
+    if (pwdInput.type === 'password') {
+        pwdInput.type = 'text';
+        eyeIcon.className = 'bi bi-eye-slash-fill';
+    } else {
+        pwdInput.type = 'password';
+        eyeIcon.className = 'bi bi-eye-fill';
+    }
+}
+
+function fillAdminDemo() {
+    const roleSelect = document.getElementById('roleSelect');
+    roleSelect.value = 'admin';
+    updateFieldLabel();
+    document.getElementById('identifierInput').value = 'admin';
+    document.getElementById('passwordInput').value = 'admin123';
+}
+</script>
+{% endblock %}
